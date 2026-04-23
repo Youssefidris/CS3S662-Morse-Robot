@@ -1,6 +1,5 @@
-# CS3S662-Morse-Robot
 CS3S662 Morse Reading Robot
-README — Setup, Installation and Running Instructions
+README : Setup, Installation and Running Instructions
 ---
 What This Program Does
 This program runs on a LEGO Mindstorms EV3 robot running the ev3dev
@@ -19,23 +18,23 @@ Large motor connected to port C (right wheel)
 USB cable (mini USB to USB-A)
 Windows or Mac laptop
 ---
-Part 1 — Flashing ev3dev to the MicroSD Card
+Part 1 : Flashing ev3dev to the MicroSD Card
 ev3dev is a Linux-based operating system for the EV3 that allows
 Python programs to run on the brick.
-Step 1 — Download the ev3dev image
+Step 1 : Download the ev3dev image
 Go to: https://github.com/ev3dev/ev3dev/releases
 Download: ev3dev-stretch-ev3-generic-2020-04-10.zip (355MB)
-Step 2 — Download Balena Etcher (Windows)
+Step 2 : Download Balena Etcher (Windows)
 Go to: https://balena.io/etcher
 Download and install the Windows version.
-Step 3 — Flash on Windows
+Step 3 : Flash on Windows
 Insert microSD card into laptop
 Open Balena Etcher
 Click "Flash from file" and select the zip file
 Click "Select target" and select your microSD card
 WARNING: Do NOT select your laptop hard drive
 Click "Flash" and wait 10-15 minutes
-Step 3 (Alternative) — Flash on Mac
+Step 3 (Alternative) : Flash on Mac
 Open Terminal and run these commands:
     # Find your SD card disk number
 diskutil list
@@ -56,7 +55,7 @@ diskutil list
 
 
 
-Step 4 — Insert and boot
+Step 4 : Insert and boot
 Remove microSD card from laptop
 Insert into the slot on the side of the EV3 brick
 Press the centre button to turn on the EV3
@@ -64,16 +63,16 @@ Wait 2 minutes for first boot - you will see ev3dev logo
 When the menu appears showing File Browser, Device Browser etc
 the brick is ready
 ---
-Part 2 — Connecting to the EV3
-Step 1 — Connect USB cable
+Part 2 : Connecting to the EV3
+Step 1 : Connect USB cable
 Plug the mini USB end into the top of the EV3 brick.
 Plug the USB-A end into your laptop.
-Step 2 — Open SSH connection
+Step 2 : Open SSH connection
 On Windows — open Command Prompt:
 Start menu > type "cmd" > press Enter
 On Mac — open Terminal:
 Applications > Utilities > Terminal
-Step 3 — Connect via SSH
+Step 3 : Connect via SSH
 Type this command and press Enter:
     ssh robot@ev3dev.local
 
@@ -85,7 +84,7 @@ You will see the ev3dev welcome screen and the prompt:
 robot@ev3dev:~$
 You are now inside the EV3 and can run commands.
 ---
-Part 3 — Verifying Sensor Connections
+Part 3 : Verifying Sensor Connections
 Before running the program, verify that all sensors are connected
 to the correct ports using these commands:
     # List all connected sensors
@@ -111,8 +110,8 @@ sensor2 = lego-ev3-ir      on ev3-ports:in4
 If any sensor is on a different port, update the port constants
 at the top of morse_robot.py before running.
 ---
-Part 4 — Uploading the Program
-Option A — Using nano (type directly on EV3)
+Part 4 : Uploading the Program
+Option A : Using nano (type directly on EV3)
 In your SSH session type:
     nano morse_robot.py
 
@@ -121,7 +120,7 @@ When done:
 Press Ctrl+X
 Press Y
 Press Enter
-Option B — Using SCP (copy file from laptop)
+Option B : Using SCP (copy file from laptop)
 On Windows (in Command Prompt):
 scp morse_robot.py robot@ev3dev.local:/home/robot/
 On Mac (in Terminal):
@@ -131,8 +130,8 @@ Verify the file is there
 
 You should see morse_robot.py listed.
 ---
-Part 5 — Running the Program
-Method 1 — Run via SSH terminal (shows output on laptop)
+Part 5 : Running the Program
+Method 1 : Run via SSH terminal (shows output on laptop)
 In your SSH session:
     python3 morse_robot.py
 
@@ -141,7 +140,7 @@ dashes, and the final decoded message.
 To stop the program at any time:
 Press Ctrl+C
 The robot will stop immediately.
-Method 2 — Run via brickrun (shows output on EV3 screen)
+Method 2 : Run via brickrun (shows output on EV3 screen)
 First make the file executable:
     chmod +x morse_robot.py
 
@@ -151,36 +150,36 @@ Then run using brickrun:
 The EV3 screen will show the program output instead of the terminal.
 This is the recommended method for demonstration.
 ---
-Part 6 — Operating the Robot
+Part 6 : Operating the Robot
 Once the program is running:
-Step 1 — Place robot on track
+Step 1 : Place robot on track
 Position the robot at the start of the Morse code track.
 The colour sensor must be 1-2cm above the track surface.
 The black edge must be on the LEFT.
 The green edge must be on the RIGHT.
-Step 2 — Start
+Step 2 : Start
 Press the TOUCH SENSOR (the button on the sensor connected to port 1).
 The robot will beep and begin driving.
-Step 3 — During the run
+Step 3 : During the run
 The robot will:
 Follow the track automatically
 Print DOT and DASH readings to the terminal
 Show "Calibrating..." then "Unit=X.XXX" on screen
-Step 4 — Long white gap (mid-message pause)
+Step 4 : Long white gap (mid-message pause)
 If the track has a long white gap the robot will stop and beep.
 The screen shows "1x=Go  2x=End"
 Press touch sensor ONCE within 2 seconds to continue reading
 Press touch sensor TWICE within 2 seconds to finish and show message
-Step 5 — Obstacle detection
+Step 5 : Obstacle detection
 Place any object in front of the infrared sensor while running.
 The robot stops and shows "OBSTACLE!" on screen.
 Remove the object and the robot resumes automatically.
-Step 6 — End of message
+Step 6 : End of message
 When the robot reaches the green right edge it stops automatically.
 The decoded message appears on the EV3 screen and in the terminal.
 The message stays on screen for 10 seconds then the program exits.
 ---
-Part 7 — Colour Sensor Values
+Part 7 : Colour Sensor Values
 These are the colour values confirmed on the physical track.
 If using a different track, run the test script below first.
     BLACK = 1   (left edge)
@@ -206,7 +205,7 @@ Press Ctrl+C to stop.
 Update BLACK, RED, WHITE, GREEN constants in morse_robot.py
 if values differ.
 ---
-Part 8 — Speed Tuning
+Part 8 : Speed Tuning
 If the robot reads incorrectly, adjust these constants in the
 top section of morse_robot.py:
     BASE_SPEED = 100   # Overall forward speed (50-200)
@@ -216,7 +215,7 @@ If robot falls off track: reduce TURN_SPEED
 If robot misses marks: reduce BASE_SPEED
 If robot is too slow: increase BASE_SPEED gradually
 ---
-Part 9 — Troubleshooting
+Part 9 : Troubleshooting
 Problem: "ssh: Could not resolve hostname ev3dev.local"
 Solution: Make sure USB cable is connected and EV3 is fully booted.
 Try connecting again after 30 seconds.
