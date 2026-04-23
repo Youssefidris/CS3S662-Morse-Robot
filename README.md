@@ -13,7 +13,7 @@ MicroSD card (4GB or larger) with ev3dev flashed
 Colour sensor connected to port 3 (pointing down at track)
 Touch sensor connected to port 1
 Infrared sensor connected to port 4 (pointing forward)
-Large motor connected to port B (left wheel)
+Large motor connected to port D (left wheel)
 Large motor connected to port C (right wheel)
 USB cable (mini USB to USB-A)
 Windows or Mac laptop
@@ -236,7 +236,7 @@ If inconsistent: reduce BASE_SPEED.
 If consistently wrong: check colour values match track.
 Problem: Motors keep running after Ctrl+C
 Solution: Run this emergency stop command:
-python3 -c "from ev3dev2.motor import LargeMotor, OUTPUT_B, OUTPUT_C; LargeMotor(OUTPUT_B).stop(); LargeMotor(OUTPUT_C).stop()"
+python3 -c "from ev3dev2.motor import LargeMotor, OUTPUT_C, OUTPUT_D; LargeMotor(OUTPUT_C).stop(); LargeMotor(OUTPUT_D).stop()"
 ---
 File Structure
     morse_robot.py    Main program file
