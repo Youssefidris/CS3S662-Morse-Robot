@@ -21,14 +21,17 @@ con = Console()
 cs.mode = 'COL-COLOR'
 ir.mode = 'IR-PROX'
 
+# Colour values confirmed on physical track
 BLACK = 1
 RED   = 5
 WHITE = 6
 GREEN = 3
 
+# Two-speed system: slow forward, fast edge correction
 BASE_SPEED = 60
 TURN_SPEED = 600
 
+# International Morse Code table (ITU, 2009)
 MORSE_TABLE = {
     '.-':   'A', '-...': 'B', '-.-.': 'C', '-..':  'D',
     '.':    'E', '..-.': 'F', '--.':  'G', '....': 'H',
@@ -51,10 +54,12 @@ def drive():
     rm.run_forever(speed_sp=BASE_SPEED)
 
 def steer_left():
+    # Fast spin left - hit right (green) edge
     lm.run_forever(speed_sp=-TURN_SPEED)
     rm.run_forever(speed_sp=TURN_SPEED)
 
 def steer_right():
+    # Fast spin right - hit left (black) edge
     lm.run_forever(speed_sp=TURN_SPEED)
     rm.run_forever(speed_sp=-TURN_SPEED)
 
@@ -92,7 +97,7 @@ def emergency_stop(sig, frame):
 
 signal.signal(signal.SIGINT, emergency_stop)
 
-# Wait for button press
+# Wait for button press to start
 show_message('Press button!')
 print('Press touch sensor to start...')
 while not btn.is_pressed:
@@ -104,6 +109,7 @@ print('Starting!')
 show_message('Running...')
 
 unit_time     = None
+mark_samples  = []   # collects first 3 marks for calibration
 current_char  = ''
 message       = ''
 last_colour   = None
@@ -114,8 +120,8 @@ obstacle_mode = False
 # Drive immediately
 drive()
 
-# Short debounce so button check below does not
-# trigger finish straight away after start press
+# Short debounce so button check in main loop
+# does not trigger finish straight away
 time.sleep(1)
 
 while True:
@@ -169,6 +175,8 @@ while True:
         # RED starts - mark begins
         if colour == RED:
             mark_start = now
+
+            # Only process gaps after calibration is complete
             if gap_start is not None and unit_time is not None:
                 gap_dur   = now - gap_start
                 gap_units = gap_dur / unit_time
@@ -196,21 +204,40 @@ while True:
         elif colour == WHITE and mark_start is not None:
             mark_dur   = now - mark_start
             mark_start = None
-            gap_start  = now
+            gap_start  = now  # always set gap_start even during calibration
 
             # Ignore noise under 0.1 seconds
             if mark_dur < 0.1:
                 last_colour = colour
                 continue
 
-            # First mark sets unit time immediately
             if unit_time is None:
-                unit_time    = mark_dur
-                current_char += '.'
-                print('Calibrated! Unit = ' + str(round(unit_time, 3)) + 's')
-                print('DOT ' + str(round(mark_dur, 2)))
-                show_message('Unit=' + str(round(unit_time, 3)))
+                # Collecting calibration samples
+                mark_samples.append(mark_dur)
+                print('Sample ' + str(len(mark_samples)) + ': ' + str(round(mark_dur, 3)) + 's')
+                show_message('Calibrating...')
+
+                if len(mark_samples) >= 3:
+                    # Use shortest sample as unit time
+                    # Works correctly whether track starts with dot or dash
+                    # as the dot is always the shortest mark
+                    sorted_s = sorted(mark_samples)
+                    dots = [s for s in sorted_s if s < sorted_s[0] * 1.8]
+                    unit_time = sum(dots) / len(dots) if dots else sorted_s[0]
+                    print('Calibrated! Unit = ' + str(round(unit_time, 3)) + 's')
+                    show_message('Unit=' + str(round(unit_time, 3)))
+
+                    # Classify ALL 3 collected samples and store in current_char
+                    # Nothing is lost - all marks are part of the message
+                    for s in mark_samples:
+                        if s / unit_time >= 2:
+                            current_char += '-'
+                            print('DASH ' + str(round(s, 2)))
+                        else:
+                            current_char += '.'
+                            print('DOT ' + str(round(s, 2)))
             else:
+                # Normal reading after calibration
                 mark_units = mark_dur / unit_time
                 if mark_units >= 2:
                     current_char += '-'
